@@ -40,5 +40,16 @@
       out.push({ kode: kode, nama: nama, harga: Math.round(h + 1e-6), modal: m > 0 ? Math.round(m * 100) / 100 : null, kategori: (k.kategori > -1 ? teks(r[k.kategori]) : kat) || null }); }
     return { baris: out, gagal: gagal, adaModal: k.modal > -1 };
   }
-  w.Pricelist = { angka: angka, csv: csv, baca: baca };
+  // Membaca stok: kolom KODE dan JUMLAH. Hasil: { baris: [{id, jumlah}], gagal, lewat }
+  function bacaStok(rows, produk) {
+    var kk = ['kode', 'kode produk', 'sku'], kj = ['jumlah', 'stok', 'stock', 'qty', 'quantity', 'jumlah stok', 'stok akhir'], hi = -1, a, b;
+    for (var i = 0; i < Math.min(rows.length, 30) && hi < 0; i++) { var n = (rows[i] || []).map(function (x) { return teks(x).toLowerCase(); }); a = n.findIndex(function (x) { return kk.indexOf(x) > -1; }); b = n.findIndex(function (x) { return kj.indexOf(x) > -1; }); if (a > -1 && b > -1) hi = i; }
+    if (hi < 0) throw new Error('Judul kolom KODE dan JUMLAH tidak ditemukan di 30 baris pertama.');
+    var peta = {}, lihat = {}, out = [], gagal = [], lewat = 0; produk.forEach(function (p) { peta[p.kode.toUpperCase()] = p.id; });
+    for (i = hi + 1; i < rows.length; i++) { var r = rows[i] || [], kode = teks(r[a]); if (!kode) continue; if (teks(r[b]) === '') { lewat++; continue; }
+      var j = angka(r[b]), id = peta[kode.toUpperCase()], s = !id ? 'Kode tidak ada di katalog' : !(j >= 0) || j !== Math.floor(j) || j > 1000000 ? 'Jumlah harus angka bulat 0 atau lebih' : lihat[id] ? 'Kode ganda, sama dengan baris ' + lihat[id] : '';
+      if (s) { gagal.push({ baris: i + 1, sebab: s + ' (' + kode + ')' }); continue; } lihat[id] = i + 1; out.push({ id: id, jumlah: j }); }
+    return { baris: out, gagal: gagal, lewat: lewat };
+  }
+  w.Pricelist = { angka: angka, csv: csv, baca: baca, bacaStok: bacaStok };
 })(typeof window !== 'undefined' ? window : globalThis);
