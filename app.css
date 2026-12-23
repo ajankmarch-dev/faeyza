@@ -46,7 +46,8 @@ textarea.isi{padding:12px 14px;resize:vertical;font-family:inherit}.maju{height:
 .bilang{background:var(--latar);border-radius:8px;padding:12px 14px;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.rek{break-inside:avoid;white-space:pre-line}.kirim{display:grid;grid-template-columns:1fr 1fr;gap:32px;break-inside:avoid}
 .ttd{margin-top:auto;padding-top:16px;display:grid;gap:36px;text-align:center;break-inside:avoid}.ttd span{display:block;height:76px;border-bottom:1px solid var(--gelap);margin-bottom:6px}
 .capbatal{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:120px;font-weight:800;color:var(--merah);opacity:.18;transform:rotate(-24deg);pointer-events:none}
-@page{size:A4;margin:13mm}@media print{body{background:#fff}.alat,#pesan{display:none!important}.cetak{padding:0;max-width:none}.lembar{box-shadow:none}.a4{zoom:1!important;width:auto;padding:0;min-height:0;font-size:11.5pt}.a4 .ttd{margin-top:24px}}
+a.kartu{display:block}.cpo .kd{white-space:nowrap}.cpo table{font-size:12px}.cpo th,.cpo td{padding:6px 5px}.cpo .fp{width:64px;height:52px;display:flex;align-items:center;justify-content:center;font-size:0}.cpo .fp img{max-width:64px;max-height:52px;object-fit:contain}.cpo td{vertical-align:middle}
+@page{size:A4;margin:13mm}@media print{body{background:#fff}.alat,#pesan{display:none!important}.cetak{padding:0;max-width:none}.lembar{box-shadow:none}.a4{zoom:1!important;width:auto;padding:0;min-height:0;font-size:11.5pt}.a4 .ttd{margin-top:24px}.cpo table{font-size:9.5pt}}
 /* kerangka */
 .rangka{min-height:100dvh;display:flex;flex-direction:column}
 .kepala{background:var(--gelap);color:#fff;padding:14px 20px 16px;position:sticky;top:0;z-index:5}
