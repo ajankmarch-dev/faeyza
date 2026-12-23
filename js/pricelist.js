@@ -23,14 +23,14 @@
   function kolom(h) {
     var n = h.map(function (x) { return teks(x).toLowerCase(); });
     function cari(daftar) { for (var i = 0; i < daftar.length; i++) { var k = n.indexOf(daftar[i]); if (k > -1) return k; } return -1; }
-    return { kode: cari(['kode', 'kode produk', 'sku']), nama: cari(['nama produk', 'nama barang', 'nama']), harga: cari(['harga', 'harga normal', 'harga jual']),
+    return { kode: cari(['kode', 'kode produk', 'sku']), nama: cari(['nama produk', 'nama barang', 'nama', 'description', 'deskripsi']), harga: cari(['harga', 'harga normal', 'harga jual']),
       modal: cari(['harga modal', 'modal', 'hpp']), kategori: cari(['kategori']) };
   }
   // rows: array dua dimensi. Hasil: { baris: [...], gagal: [{baris, sebab}], adaModal }
-  function baca(rows) {
+  function baca(rows, lanjut, tab) {
     var hi = -1, k; for (var i = 0; i < Math.min(rows.length, 30); i++) { k = kolom(rows[i] || []); if (k.kode > -1 && k.nama > -1 && k.harga > -1) { hi = i; break; } }
     if (hi < 0) throw new Error('Judul kolom KODE, NAMA PRODUK, dan HARGA tidak ditemukan di 30 baris pertama.');
-    var out = [], gagal = [], lihat = {}, kat = '';
+    var out = lanjut ? lanjut.baris : [], gagal = lanjut ? lanjut.gagal : [], lihat = lanjut ? lanjut.lihat : {}, kat = '', g0 = gagal.length;
     for (i = hi + 1; i < rows.length; i++) { var r = rows[i] || [], kode = teks(r[k.kode]), nama = teks(r[k.nama]);
       if (!kode) { if (nama) gagal.push({ baris: i + 1, sebab: 'Kode kosong: ' + nama }); else if (k.kategori < 0 && teks(r[0])) kat = teks(r[0]); continue; }
       var h = angka(r[k.harga]), m = k.modal > -1 ? angka(r[k.modal]) : null, s = '';
@@ -38,7 +38,7 @@
       if (s) { gagal.push({ baris: i + 1, sebab: s + ' (' + kode + ')' }); continue; }
       lihat[kode] = i + 1;
       out.push({ kode: kode, nama: nama, harga: Math.round(h + 1e-6), modal: m > 0 ? Math.round(m * 100) / 100 : null, kategori: (k.kategori > -1 ? teks(r[k.kategori]) : kat) || null }); }
-    return { baris: out, gagal: gagal, adaModal: k.modal > -1 };
+    if (tab) gagal.slice(g0).forEach(function (g) { g.tab = tab; }); return { baris: out, gagal: gagal, lihat: lihat, adaModal: k.modal > -1 };
   }
   // Membaca stok: kolom KODE dan JUMLAH. Hasil: { baris: [{id, jumlah}], gagal, lewat }
   function bacaStok(rows, produk) {
